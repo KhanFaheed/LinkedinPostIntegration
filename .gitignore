@@ -59,4 +59,4 @@ requirements*.txt~
 .dmypy.json
 
 # pytest
-.pytest_cache/
+.pytest_cache/.env
