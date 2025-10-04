@@ -1,14 +1,16 @@
 {% extends 'base.html' %}
 {% load static i18n %}
+
 {% block title %}
 Edit Application Form - {{ applicant_form.name }}
 {% endblock %}
-{% block customCSS%}
+
+{% block customCSS %}
 <style>
 :root {
-    --primary: #4361ee;
-    --primary-light: #4895ef;
-    --primary-dark: #3a56d4;
+    --primary:  #00636e;
+    --primary-light:  #89bcc2ff;
+    --primary-dark:  #00636e;
     --secondary: #7209b7;
     --success: #4cc9f0;
     --warning: #f72585;
@@ -35,14 +37,14 @@ Edit Application Form - {{ applicant_form.name }}
     box-sizing: border-box;
 }
 
-body {
+{% comment %} body {
     font-family: var(--font-family);
     background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
     color: var(--gray-800);
     line-height: 1.6;
     padding: 24px;
     min-height: 100vh;
-}
+} {% endcomment %}
 
 .container {
     max-width: 1400px;
@@ -593,7 +595,7 @@ body {
                 {{ form_details.description }}
             </div>
             <div class="action-buttons" style="margin-top: 20px;">
-                <button type="submit" name="save_form_details" class="btn btn-primary">
+                <button type="submit" name="save_form_details" class="btn univ-color">
                     Save Form Details
                 </button>
             </div>
@@ -630,7 +632,7 @@ body {
             <div class="canvas-container">
                 <div class="canvas-header">
                     <h2 class="canvas-title">Form Structure</h2>
-                    <button id="save-form-btn" class="btn btn-primary">
+                    <button id="save-form-btn" class="btn univ-color">
                         Save Form Structure
                     </button>
                 </div>

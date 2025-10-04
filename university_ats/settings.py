@@ -117,7 +117,22 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+# settings.py
+
+# 1. STATIC_URL (Correct)
+# Defines the URL prefix for static assets (e.g., /static/my_image.png)
+STATIC_URL = 'static/' 
+
+# 2. STATICFILES_DIRS (TYPO & LIST CORRECTION)
+# Tells Django where to find additional static assets *during development* # (in addition to assets inside app/static/ folders).
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',  # Use brackets [] to define a list of paths
+]
+
+# 3. STATIC_ROOT (Correct)
+# Defines the single location where 'collectstatic' will dump all static files
+# for deployment/production.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

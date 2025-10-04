@@ -2,21 +2,62 @@
 
 {% block title %}Job Postings - University ATS{% endblock %}
 
+{% block customCSS %}
+<style> block */
+
+/* --- Status Badge Styles (Mapping status to colors) --- */
+.badge.bg-draft { background-color: #6c757d !important; /* Gray/Secondary */ }
+.badge.bg-active { background-color: var(--kaauh-teal) !important; /* Teal/Primary */ }
+.badge.bg-closed { background-color: #dc3545 !important; /* Red/Danger */ }
+.badge.bg-archived { background-color: #ffc107 !important; /* Yellow/Warning */ }
+
+/* --- Job Card Specific Styles (for better definition) --- */
+.job-card { 
+    border: 1px solid #e9ecef;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); /* Subtle lift */
+    transition: all 0.3s;
+}
+.job-card:hover {
+    border-color: var(--kaauh-teal);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+.linkedin-posted { 
+    border-left: 5px solid #0dcaf0; /* Blue border for LinkedIn */
+}
+
+/* --- Pagination Styles (Theming the pagination links) --- */
+.pagination .page-link {
+    color: var(--kaauh-teal); /* Teal link color */
+}
+.pagination .page-item.active .page-link {
+    background-color: var(--kaauh-teal); /* Teal active background */
+    border-color: var(--kaauh-teal);
+    color: white;
+}
+.pagination .page-item.active .page-link:hover {
+    background-color: #004d57; /* Darker teal on hover */
+    border-color: #004d57;
+}
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1><i class="fas fa-briefcase"></i> Job Postings</h1>
-    <a href="{% url 'jobs:create_job' %}" class="btn btn-primary">
-        <i class="fas fa-plus"></i> Create New Job
+<div class="d-flex justify-content-between align-items-center mb-5 border-bottom pb-3">
+    <h1><i class="fas fa-briefcase me-2"></i> Job Postings</h1>
+    
+    <a href="{% url 'jobs:create_job' %}" class="btn univ-color btn-lg shadow-sm">
+        <i class="fas fa-plus me-1"></i> Create New Job
     </a> 
 </div>
 
-<!-- Filters -->
-<div class="card mb-4">
+<div class="card shadow-sm mb-4">
     <div class="card-body">
-        <form method="get" class="row g-3">
-            <div class="col-md-3">
-                <label for="status" class="form-label">Status</label>
-                <select name="status" id="status" class="form-select">
+        <h5 class="card-title text-secondary mb-3"><i class="fas fa-filter me-2"></i> Filters</h5>
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3 col-sm-6">
+                <label for="status" class="form-label small text-muted">Filter by Status</label>
+                <select name="status" id="status" class="form-select form-select-sm">
                     <option value="">All Statuses</option>
                     <option value="DRAFT" {% if status_filter == 'DRAFT' %}selected{% endif %}>Draft</option>
                     <option value="ACTIVE" {% if status_filter == 'ACTIVE' %}selected{% endif %}>Active</option>
@@ -24,48 +65,50 @@
                     <option value="ARCHIVED" {% if status_filter == 'ARCHIVED' %}selected{% endif %}>Archived</option>
                 </select>
             </div>
-            <div class="col-md-3 d-flex align-items-end">
-                <button type="submit" class="btn btn-outline-primary">Filter</button>
+            <div class="col-md-6 d-none d-md-block"></div> 
+
+            <div class="col-md-3 col-sm-6 text-sm-end">
+                <button type="submit" class="btn btn-outline-secondary w-100">Apply Filter</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Job List -->
 {% if page_obj %}
     <div class="row">
         {% for job in page_obj %}
             <div class="col-md-6 col-lg-4 mb-4">
                 <div class="card job-card h-100 {% if job.posted_to_linkedin %}linkedin-posted{% endif %}">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h5 class="card-title mb-1">{{ job.title }}</h5>
-                            <span class="badge bg-{{ job.status|lower }} status-badge">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="card-title mb-0 text-truncate me-2" title="{{ job.title }}">
+                                {{ job.title }}
+                            </h5>
+                            <span class="badge bg-{{ job.status|lower }} status-badge flex-shrink-0">
                                 {{ job.get_status_display }}
                             </span>
                         </div>
                         
-                        <p class="card-text text-muted small">
-                            <i class="fas fa-building"></i> {{ job.department|default:"No Department" }}<br>
-                            <i class="fas fa-map-marker-alt"></i> {{ job.get_location_display }}<br>
-                            <i class="fas fa-clock"></i> {{ job.get_job_type_display }}
-                        </p>
+                        <div class="card-text text-muted small mb-3">
+                            <p class="mb-1"><i class="fas fa-building me-2"></i> {{ job.department|default:"No Department" }}</p>
+                            <p class="mb-1"><i class="fas fa-map-marker-alt me-2"></i> {{ job.get_location_display }}</p>
+                            <p class="mb-0"><i class="fas fa-clock me-2"></i> {{ job.get_job_type_display }}</p>
+                        </div>
                         
-                        <div class="mt-3">
+                        <div class="mt-auto pt-3 border-top">
                             {% if job.posted_to_linkedin %}
-                                <span class="badge bg-info">
-                                    <i class="fab fa-linkedin"></i> Posted to LinkedIn
+                                <span class="badge bg-info mb-2">
+                                    <i class="fab fa-linkedin me-1"></i> Posted to LinkedIn
                                 </span>
                             {% endif %}
                             
-                           <div class="mt-2">
-                                <a href="{% url 'jobs:job_detail' job.pk %}" class="btn btn-sm btn-outline-primary me-2">
-                                    View
+                            <div class="d-flex justify-content-end">
+                                <a href="{% url 'jobs:job_detail' job.pk %}" class="btn btn-sm btn-outline-info me-2">
+                                    <i class="fas fa-eye me-1"></i> View
                                 </a>
                                 <a href="{% url 'jobs:edit_job' job.pk %}" class="btn btn-sm btn-outline-secondary">
-                                    Edit
+                                    <i class="fas fa-edit me-1"></i> Edit
                                 </a>
-                                
                             </div> 
                         </div>
                     </div>
@@ -74,9 +117,8 @@
         {% endfor %}
     </div>
 
-    <!-- Pagination -->
     {% if page_obj.has_other_pages %}
-        <nav aria-label="Job pagination">
+        <nav aria-label="Job pagination" class="mt-5">
             <ul class="pagination justify-content-center">
                 {% if page_obj.has_previous %}
                     <li class="page-item">
@@ -103,11 +145,16 @@
         </nav>
     {% endif %}
 {% else %}
-    <div class="text-center py-5">
-        <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
-        <h3>No job postings found</h3>
-        <p class="text-muted">Create your first job posting to get started.</p>
-        <a href="{% url 'jobs:create_job' %}" class="btn btn-primary">Create Job</a>
+    <div class="text-center py-5 bg-light rounded shadow-sm">
+        <i class="fas fa-file-invoice fa-4x text-muted mb-3"></i>
+        <h3>No Job Postings Found</h3>
+        <p class="text-secondary">It looks like you haven't created any job postings yet, or the current filter is too restrictive.</p>
+        <a href="{% url 'jobs:create_job' %}" class="btn univ-color mt-3">
+            <i class="fas fa-plus me-1"></i> Create Your First Job
+        </a>
+        {% if status_filter %}
+            <a href="{% url 'jobs:job_list' %}" class="btn btn-outline-secondary mt-3 ms-2">Clear Filter</a>
+        {% endif %}
     </div>
 {% endif %}
 {% endblock %}

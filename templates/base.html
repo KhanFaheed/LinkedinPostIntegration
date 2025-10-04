@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,35 +8,219 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        .navbar-brand { font-weight: bold; }
-        .status-badge { font-size: 0.8em; }
-        .linkedin-posted { background-color: #d1ecf1; border-left: 4px solid #0dcaf0; }
-        .job-card { transition: transform 0.2s; }
-        .job-card:hover { transform: translateY(-2px); }
+        :root {
+            --kaauh-teal: #00636e;
+            --kaauh-light-gray: #ffffff;
+        }
+
+        /* --- Top Bar --- */
+        .top-bar {
+            background-color: var(--kaauh-light-gray);
+            border-bottom: 1px solid #dee2e6;
+            padding: 8px 0;
+            font-size: 0.85rem;
+        }
+        .top-bar .social-icons a {
+            margin-right: 10px;
+            color: var(--kaauh-teal);
+            font-size: 1.2em;
+        }
+        .top-bar .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            text-align: center;
+        }
+        .top-bar .contact-info > div {
+            min-width: 140px;
+            padding: 4px 8px;
+        }
+        .top-bar .logo-container {
+            display: none;
+        }
+        @media (min-width: 768px) {
+            .top-bar .logo-container {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                margin-left: auto;
+            }
+            .top-bar .logo-container img {
+                height: 70px;
+                margin-left: 10px;
+                object-fit: contain;
+            }
+        }
+
+        /* --- Navbar --- */
+        .navbar-dark {
+            background-color: var(--kaauh-teal) !important;
+        }
+        .navbar-nav .nav-link {
+            color: white !important;
+            padding: 10px 15px;
+        }
+        .navbar-nav .nav-link:hover,
+        .navbar-nav .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            border:2px solid white;
+        }
+
+        /* Hover Dropdowns (Desktop Only) */
+        @media (min-width: 992px) {
+            .dropdown:hover > .dropdown-menu {
+                display: block;
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+                
+            }
+            .dropdown-menu {
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(-10px);
+                transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+                display: block !important; /* Required for transition */
+            
+            }
+        }
+
+        /* Mobile Dropdown Styling */
+        @media (max-width: 991.98px) {
+            .navbar-nav .nav-link {
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+            }
+            .dropdown-menu {
+                background-color: var(--kaauh-teal);
+            }
+            .dropdown-menu .dropdown-item {
+                color: white !important;
+            }
+            .dropdown-menu .dropdown-item:hover {
+                background-color: rgba(255,255,255,0.1);
+            }
+        }
+
+        /* --- Job Table --- */
+        .job-table {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .job-table th {
+            background-color: var(--kaauh-teal);
+            color: white;
+            font-weight: 600;
+        }
+        .job-table td, .job-table th {
+            white-space: normal;
+            word-break: break-word;
+        }
+        .btn-apply {
+            background-color: var(--kaauh-teal);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            min-width: 70px;
+        }
+        .btn-apply:hover {
+            background-color: #004d57;
+        }
+
+        /* --- Footer --- */
+        .footer {
+            background-color: var(--kaauh-light-gray);
+            padding: 20px 0;
+            text-align: center;
+            font-size: 0.9rem;
+        }
     </style>
-    {%  block customCSS %}
-    {% endblock %}
+    {% block customCSS %}{% endblock %}
 </head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div class="social-icons">
+                <span class="d-none d-sm-inline me-2">Follow Us:</span>
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+            <div class="contact-info">
+                <div><i class="fas fa-headset me-1"></i> <span class="d-none d-sm-inline">Support</span><br><small>info@kaauh.edu.sa</small></div>
+                <div><i class="fas fa-phone me-1"></i> <span class="d-none d-sm-inline">Call Free</span><br><small>+966118200000</small></div>
+            </div>
+            <div class="logo-container">
+                <img src="{% static 'image/vision.svg' %}" alt="Vision 2030">
+                <img src="{% static 'image/hospital_logo_3.png' %}" alt="King Abdullah Hospital Logo">
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="{% url 'jobs:job_list' %}">
-                <i class="fas fa-university"></i> Princess Nourah Bint Abdul Rahman University
-            </a>
-            <div class="navbar-nav ms-auto">
-                {% if request.session.linkedin_authenticated %}
-                    <span class="navbar-text text-white me-3">
-                        <i class="fab fa-linkedin"></i> LinkedIn Connected
-                    </span>
-                {% endif %}
-                <a class="nav-link" href="{% url 'jobs:create_job' %}">Create Job</a>
-                <a class="nav-link" href="{% url 'jobs:linkedin_login' %}">LinkedIn Login</a>
-                <a></a>
-            </div> 
+            <a class="navbar-brand" href="{% url 'jobs:job_list' %}">KAAUH ATS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Meeting & Schedule
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Meetings</a></li>
+                            <li><a class="dropdown-item" href="#">Schedule</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Jobs
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Active Jobs</a></li>
+                            <li><a class="dropdown-item" href="#">Draft Jobs</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'jobs:job_list' %}">Job List</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Candidates
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">All Candidates</a></li>
+                            <li><a class="dropdown-item" href="#">New Candidates</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'jobs:create_job' %}"><i class="fas fa-plus me-1"></i> Create Job</a>
+                    </li>
+                    {% if request.session.linkedin_authenticated %}
+                        <li class="nav-item d-lg-none d-xl-block">
+                            <a class="nav-link" href="#"><i class="fab fa-linkedin me-1"></i> LinkedIn Connected</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'jobs:linkedin_login' %}"><i class="fab fa-linkedin me-1"></i> Connect to LinkedIn</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
         </div>
     </nav>
 
-    <div class="container mt-4">
+    <!-- Main Content -->
+    <main class="container mt-4 flex-grow-1">
         {% if messages %}
             {% for message in messages %}
                 <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -45,10 +230,62 @@
             {% endfor %}
         {% endif %}
 
-        {% block content %}{% endblock %}
-    </div>
+        {% block content %}
+        <h2 class="mb-4">Current Career Opportunities</h2>
+        <div class="table-responsive job-table">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Job ID#</th>
+                        <th>Title</th>
+                        <th class="text-center">Hiring</th>
+                        <th class="text-center">Posted</th>
+                        <th class="text-center">Deadline</th>
+                        <th class="text-center">Apply</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>J-1001</td>
+                        <td>Midwife I&amp;O</td>
+                        <td class="text-center">1</td>
+                        <td class="text-center">14-03-2023</td>
+                        <td class="text-center">31-12-2025</td>
+                        <td class="text-center"><button class="btn btn-apply">Apply</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        {% endblock %}
+    </main>
 
+    <!-- Footer -->
+    <footer class="footer mt-auto">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 Princess Nourah Bint Abdulrahman University. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS: Auto-close mobile menu -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navbarCollapse = document.getElementById('navbarNav');
+            const navLinks = navbarCollapse.querySelectorAll('.nav-link:not(.dropdown-toggle)');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    const bsCollapse = bootstrap.Collapse.getInstance(navbarCollapse);
+                    if (bsCollapse && navbarCollapse.classList.contains('show')) {
+                        bsCollapse.hide();
+                    }
+                });
+            });
+        });
+    </script>
+
     {% block customJS %}{% endblock %}
 </body>
 </html>
