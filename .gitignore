@@ -21,6 +21,7 @@ venv/
 ENV/
 .venv/
 .env/
+.env
 
 # VS Code
 .vscode/
